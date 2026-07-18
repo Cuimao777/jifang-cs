@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>机房 CS · 局域网对战</title>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <!-- HUD 层 -->
+    <div id="hud">
+      <div id="crosshair"><i class="n"></i><i class="s"></i><i class="w"></i><i class="e"></i></div>
+      <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
+      <div id="stats-panel"></div>
+      <div id="hint"></div>
+
+      <div id="round-status"></div>
+      <div id="hp-wrap">
+        <div id="hp-track"><div id="hp-bar"></div></div>
+        <span id="hp-num">100</span>
+      </div>
+      <div id="ammo-wrap">
+        <div id="weapon-name"></div>
+        <div id="ammo"></div>
+      </div>
+      <div id="killfeed"></div>
+      <div id="banner"></div>
+      <div id="scoreboard"></div>
+      <div id="scope-overlay"><i class="h"></i><i class="v"></i></div>
+      <div id="dmg-vignette"></div>
+      <div id="death-overlay">你已阵亡<small>观战中 · 左键切换队友</small></div>
+    </div>
+
+    <!-- 大厅 / 加入房间 -->
+    <div id="overlay">
+      <div id="overlay-card">
+        <h1>机房 CS</h1>
+        <p id="overlay-status">加载中…</p>
+        <div id="join-form" class="hidden">
+          <input id="name-input" maxlength="12" placeholder="输入昵称" autocomplete="off" />
+          <button id="join-btn">加入房间</button>
+        </div>
+        <p id="join-error"></p>
+        <div id="lobby" class="hidden">
+          <p class="addr">房间地址：<b id="room-addr"></b>（发给同局域网的朋友）</p>
+          <div id="lobby-players"></div>
+        </div>
+        <div id="sens-row">
+          <label for="sens-slider">鼠标灵敏度</label>
+          <input id="sens-slider" type="range" min="0.3" max="3" step="0.1" value="1" />
+          <span id="sens-val">×1.0</span>
+          <span class="sens-tip">（局内 -/= 微调）</span>
+        </div>
+        <p class="keys">
+          WASD 移动 · Shift 跑 · 空格 跳 · Ctrl 蹲 · 左键 开火 · 右键 狙击镜 · R 换弹<br />
+          1/2/3 步枪/手枪/狙击 · Tab 记分板 · E 交互 · L 灯光 · 4/5/6 画质 · Esc 释放鼠标
+        </p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
