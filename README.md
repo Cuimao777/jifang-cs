@@ -56,3 +56,18 @@ npm run dev      # 只起页面（无对战服务器）
 npm run server   # 只起游戏服务器（8081）
 npm run build    # 类型检查 + 产物构建
 ```
+
+## 部署到公网服务器（域名 + HTTPS）
+
+前提：一台 Ubuntu/Debian 云服务器，域名已解析到它的公网 IP。
+
+```bash
+# 在服务器上执行（会自动装 Node22/Caddy、拉代码、构建、配好 HTTPS 和 systemd）
+sudo bash deploy/deploy.sh <你的域名>
+```
+
+- Caddy 自动申请并续期 HTTPS 证书，页面走 443，`/ws` 反代到本机 8081 游戏服
+- **房间口令**：编辑 `/etc/systemd/system/jifang-cs.service` 里 `ROOM_PASS=`，然后
+  `systemctl daemon-reload && systemctl restart jifang-cs`；玩家加入时需输入相同口令
+- 更新版本：再跑一遍 `sudo bash deploy/deploy.sh <域名>`（git pull + 重新构建）
+- 日志：`journalctl -u jifang-cs -f`；防火墙只需放行 80/443

@@ -36,7 +36,7 @@ export interface Snapshot {
 
 // ---- C→S ----
 export type ClientMsg =
-  | { t: 'join'; name: string }
+  | { t: 'join'; name: string; pass?: string }
   | { t: 'pos'; p: Vec3; yaw: number; pitch: number; crouch: boolean }
   | { t: 'fire'; o: Vec3; d: Vec3; wpn: WeaponId; zoomed: boolean }
   | { t: 'hit'; target: string; part: HitPart }

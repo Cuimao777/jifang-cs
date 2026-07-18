@@ -31,9 +31,12 @@ export class NetClient {
   onClose?: () => void;
 
   /** 连接并加入房间；失败抛错（reason 为服务器拒绝原因或网络错误） */
-  connect(name: string): Promise<TeamId> {
+  connect(name: string, pass?: string): Promise<TeamId> {
     return new Promise((resolve, reject) => {
-      const url = `ws://${location.hostname}:8081`;
+      // 开发：直连游戏服 8081；生产（Caddy 反代）：同域 /ws 路径，https 自动 wss
+      const url = import.meta.env.DEV
+        ? `ws://${location.hostname}:8081`
+        : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
       const ws = new WebSocket(url);
       this.ws = ws;
       const failTimer = window.setTimeout(() => {
@@ -42,7 +45,7 @@ export class NetClient {
       }, 5000);
 
       ws.onopen = () => {
-        this.send({ t: 'join', name });
+        this.send({ t: 'join', name, pass });
       };
       ws.onerror = () => {
         window.clearTimeout(failTimer);

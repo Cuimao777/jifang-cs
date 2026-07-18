@@ -1,0 +1,14 @@
+# 机房 CS Caddy 配置示例：自动申请/续期 Let's Encrypt 证书
+# 用法：把 game.example.com 改成你的域名，放到 /etc/caddy/Caddyfile（或 conf.d 引入），
+#       systemctl reload caddy 即可。Caddy 会自动处理 HTTPS 证书。
+
+game.example.com {
+	# 静态页面（npm run build 产物）
+	root * /opt/jifang-cs/dist
+	encode gzip
+
+	# WebSocket 反代到游戏服务器（Caddy 自动处理 Upgrade 头）
+	reverse_proxy /ws 127.0.0.1:8081
+
+	file_server
+}

@@ -1,0 +1,20 @@
+[Unit]
+Description=jifang-cs 游戏服务器（WebSocket :8081）
+After=network.target
+
+[Service]
+Type=simple
+# 按实际安装路径调整（which node / which npx 查看）
+WorkingDirectory=/opt/jifang-cs
+ExecStart=/usr/bin/npx tsx server/index.ts
+Restart=always
+RestartSec=3
+# 仅监听本机，由 Caddy 反代暴露；ROOM_PASS 设置房间口令（留空 = 不要口令）
+Environment=WS_HOST=127.0.0.1
+Environment=ROOM_PASS=
+# 日志进 journal：journalctl -u jifang-cs -f
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

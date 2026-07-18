@@ -28,7 +28,11 @@ import {
 } from '../src/shared/protocol.js';
 import { createLayout, circleBlocked, CELL } from '../src/world/layout.js';
 
-const PORT = 8081;
+const PORT = Number(process.env.WS_PORT ?? 8081);
+/** 反代部署时设为 127.0.0.1，仅本机 Caddy 可达 */
+const HOST = process.env.WS_HOST ?? '0.0.0.0';
+/** 房间口令：设置后玩家 join 必须带相同口令（邀请制） */
+const ROOM_PASS = process.env.ROOM_PASS ?? '';
 /** hit 申报与最近一次 fire 的允许间隔（宽松窗口，栓动狙单发对应一次 hit） */
 const HIT_FIRE_WINDOW_MS = 600;
 /** 同一玩家两次 hit 申报的最小间隔，防重复申报 */
@@ -255,7 +259,12 @@ function removePlayer(p: Player): void {
   else if (round.phase === 'live') checkElimination();
 }
 
-function handleJoin(ws: WebSocket, name: string): Player | null {
+function handleJoin(ws: WebSocket, name: string, pass?: string): Player | null {
+  if (ROOM_PASS && pass !== ROOM_PASS) {
+    send(ws, { t: 'reject', reason: '房间口令错误' });
+    ws.close();
+    return null;
+  }
   if (players.size >= MAX_PLAYERS) {
     send(ws, { t: 'reject', reason: '房间已满' });
     ws.close();
@@ -361,7 +370,7 @@ function handleHit(me: Player, targetId: string, part: 'head' | 'body'): void {
 
 // ---- 启动 ----
 
-const wss = new WebSocketServer({ port: PORT });
+const wss = new WebSocketServer({ port: PORT, host: HOST });
 
 wss.on('connection', (ws) => {
   let me: Player | null = null;
@@ -370,7 +379,7 @@ wss.on('connection', (ws) => {
     const msg = decodeClientMsg(String(data));
     if (!msg) return;
     if (!me) {
-      if (msg.t === 'join') me = handleJoin(ws, msg.name);
+      if (msg.t === 'join') me = handleJoin(ws, msg.name, msg.pass);
       return;
     }
     switch (msg.t) {
@@ -419,3 +428,4 @@ function lanIp(): string {
 
 console.log(`房间已开，朋友打开 http://${lanIp()}:5173 加入`);
 console.log('若朋友连不上，检查 Windows 防火墙是否允许 Node.js 通过专用网络');
+console.log(`[server] ws 监听 ${HOST}:${PORT}${ROOM_PASS ? '（已启用房间口令）' : ''}`);

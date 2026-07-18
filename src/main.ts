@@ -36,6 +36,7 @@ async function boot(): Promise<void> {
   const statsPanel = el('stats-panel');
   const joinForm = el('join-form');
   const nameInput = el<HTMLInputElement>('name-input');
+  const passInput = el<HTMLInputElement>('pass-input');
   const joinBtn = el<HTMLButtonElement>('join-btn');
   const joinError = el('join-error');
   const lobby = el('lobby');
@@ -122,7 +123,7 @@ async function boot(): Promise<void> {
     joinBtn.disabled = true;
     joinError.textContent = '连接中…';
     try {
-      const team = await net.connect(name);
+      const team = await net.connect(name, passInput.value || undefined);
       joined = true;
       joinForm.classList.add('hidden');
       lobby.classList.remove('hidden');
@@ -139,6 +140,10 @@ async function boot(): Promise<void> {
     void doJoin();
   });
   nameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') void doJoin();
+    e.stopPropagation();
+  });
+  passInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') void doJoin();
     e.stopPropagation();
   });
