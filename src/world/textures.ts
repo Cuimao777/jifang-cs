@@ -185,12 +185,12 @@ export function createPlateAtlas(labels: string[]): { texture: THREE.Texture; co
     const cx = (i % cols) * cw;
     const cy = Math.floor(i / cols) * ch;
     // 边框
-    ctx.strokeStyle = 'rgba(120,190,240,0.5)';
+    ctx.strokeStyle = 'rgba(140, 220, 80, 0.5)';
     ctx.lineWidth = 3;
     ctx.strokeRect(cx + 8, cy + 10, cw - 16, ch - 20);
     // 文字
     ctx.font = '600 44px Consolas, monospace';
-    ctx.fillStyle = '#9fd8ff';
+    ctx.fillStyle = '#b5f07a';
     ctx.fillText(label, cx + cw / 2, cy + ch / 2 + 2);
   });
   const tex = new THREE.CanvasTexture(canvas);

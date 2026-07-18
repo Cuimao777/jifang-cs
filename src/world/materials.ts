@@ -125,7 +125,7 @@ export class MaterialLib {
 
     // 自发光灯带：颜色值 >1 进入 HDR，bloom 阈值 1.0 恰好拾取
     this.stripCold = new THREE.MeshBasicNodeMaterial({
-      color: new THREE.Color(0xcfe4ff).multiplyScalar(7),
+      color: new THREE.Color(0xa8e063).multiplyScalar(7), // 英伟达绿
     });
     this.stripHot = new THREE.MeshBasicNodeMaterial({
       color: new THREE.Color(0xff4a30).multiplyScalar(1.6),

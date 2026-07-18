@@ -31,13 +31,13 @@ export function setupEnvironment(renderer: THREE.WebGPURenderer, scene: THREE.Sc
   THREE.RectAreaLightNode.setLTC(ltc);
 
   // 基础半球填充光（非常弱，靠灯带与自发光为主）
-  const hemi = new THREE.HemisphereLight(0x33414f, 0x05070a, 0.35);
+  const hemi = new THREE.HemisphereLight(0x33443a, 0x050a06, 0.35);
   scene.add(hemi);
 
-  // 冷通道：矩形灯带（冷白 6500K 感）
+  // 冷通道：矩形灯带（英伟达绿主题）
   const cold: THREE.RectAreaLight[] = [];
   for (const z of ROW_COLD_AISLE_Z) {
-    const light = new THREE.RectAreaLight(0xcfe4ff, 6.0, HALL_W * 0.42, 1.6);
+    const light = new THREE.RectAreaLight(0xc2f090, 6.0, HALL_W * 0.42, 1.6);
     light.position.set(HALL_W / 2, HALL_H - 0.12, z);
     light.lookAt(HALL_W / 2, 0, z);
     cold.push(light);
@@ -55,7 +55,7 @@ export function setupEnvironment(renderer: THREE.WebGPURenderer, scene: THREE.Sc
   }
 
   // 监控区射灯（投影，演示 PCFSoft 阴影）
-  const spot = new THREE.SpotLight(0xbfd9ff, 60, 18, Math.PI / 5.2, 0.45, 1.6);
+  const spot = new THREE.SpotLight(0xd8ffb8, 60, 18, Math.PI / 5.2, 0.45, 1.6);
   spot.position.set(HALL_W / 2, HALL_H - 0.2, 2.4);
   spot.target.position.set(HALL_W / 2, 0, 2.0);
   spot.castShadow = true;

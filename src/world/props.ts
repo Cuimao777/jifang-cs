@@ -19,6 +19,32 @@ export interface PropsRefs {
   hotStrips: THREE.Mesh[];
 }
 
+/** 大厅中央悬挂的发光标识（AIsuan.cn）：Canvas 发光文字 + HDR 提亮供 bloom */
+function makeLogoTexture(): THREE.Texture {
+  const c = document.createElement('canvas');
+  c.width = 2048;
+  c.height = 256;
+  const ctx = c.getContext('2d')!;
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 170px "Segoe UI", "Microsoft YaHei", Arial, sans-serif';
+  if ('letterSpacing' in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '18px';
+  // 多层辉光：英伟达绿光晕 + 近白主体
+  ctx.shadowColor = 'rgba(118, 185, 0, 0.95)';
+  ctx.shadowBlur = 45;
+  ctx.fillStyle = '#b5e070';
+  ctx.fillText('AIsuan.cn', c.width / 2, c.height / 2);
+  ctx.fillText('AIsuan.cn', c.width / 2, c.height / 2);
+  ctx.shadowBlur = 12;
+  ctx.fillStyle = '#f0fae0';
+  ctx.fillText('AIsuan.cn', c.width / 2, c.height / 2);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
 /**
  * 大厅静态道具：地板/吊顶/墙体/灯带/桥架/立柱/CRAC/玻璃隔断/门/警示线。
  * 全部共享几何与材质，控制 drawcall。
@@ -196,6 +222,30 @@ export function buildProps(scene: THREE.Scene, _layout: Layout, mats: MaterialLi
   ctZone.rotation.x = -Math.PI / 2;
   ctZone.position.set(HALL_W - 6.0, 0.004, 14.4);
   group.add(tZone, ctZone);
+
+  // --- 大厅中央悬挂发光 LOGO 牌（AIsuan.cn，前后双面可读） ---
+  const logoMat = new THREE.MeshBasicNodeMaterial({
+    map: makeLogoTexture(),
+    transparent: true,
+  });
+  logoMat.color = new THREE.Color(2.2, 2.2, 2.2); // HDR 提亮，bloom 拾取辉光
+  const logoGeo = new THREE.PlaneGeometry(11.2, 1.4);
+  const logoFront = new THREE.Mesh(logoGeo, logoMat);
+  logoFront.position.set(HALL_W / 2, 3.2, HALL_D / 2); // 面向 +Z（出生方向）
+  const logoBack = logoFront.clone();
+  logoBack.rotation.y = Math.PI;
+  group.add(logoFront, logoBack);
+
+  // --- 出生区地面巨型发光 LOGO（平铺地面，面向敌方方向阅读，T 朝东 / CT 朝西） ---
+  const floorLogoGeo = new THREE.PlaneGeometry(8, 2);
+  const tFloorLogo = new THREE.Mesh(floorLogoGeo, logoMat);
+  // XYZ 欧拉顺序：rotation.z 先在平面内自转（文字朝向），rotation.x 再放平
+  tFloorLogo.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
+  tFloorLogo.position.set(6.0, 0.007, 14.4);
+  const ctFloorLogo = new THREE.Mesh(floorLogoGeo, logoMat);
+  ctFloorLogo.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
+  ctFloorLogo.position.set(HALL_W - 6.0, 0.007, 14.4);
+  group.add(tFloorLogo, ctFloorLogo);
 
   scene.add(group);
   return { coldStrips, hotStrips };

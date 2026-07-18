@@ -30,7 +30,7 @@ export class Engine {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.scene = new THREE.Scene();
-    const bg = new THREE.Color(0x04060a);
+    const bg = new THREE.Color(0x040804);
     this.scene.background = bg;
     this.scene.fog = new THREE.FogExp2(bg, 0.022);
 

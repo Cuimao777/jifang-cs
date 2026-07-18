@@ -73,21 +73,21 @@ export class ScreenWall {
     const H = 640;
 
     // 背景
-    ctx.fillStyle = '#050a12';
+    ctx.fillStyle = '#060d05';
     ctx.fillRect(0, 0, W, H);
 
     const stats = this.statsProvider?.() ?? this.demoStats(t);
 
     // 标题栏
-    ctx.fillStyle = '#0a1626';
+    ctx.fillStyle = '#0a1a08';
     ctx.fillRect(0, 0, W, 64);
     ctx.font = '600 30px "Segoe UI", sans-serif';
-    ctx.fillStyle = '#7fd0ff';
+    ctx.fillStyle = '#8fd400';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText('GPU CLUSTER · 集群监控', 28, 34);
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#3f6f95';
+    ctx.fillStyle = '#4a7a35';
     ctx.font = '24px Consolas, monospace';
     ctx.fillText(new Date().toLocaleTimeString('zh-CN', { hour12: false }), W - 28, 34);
 
@@ -95,16 +95,16 @@ export class ScreenWall {
     const cards: Array<[string, string, string]> = [
       ['在线 GPU', `${stats.gpusOnline}/${stats.gpusTotal}`, '#52e69a'],
       ['整机功耗', `${stats.powerMW.toFixed(2)} MW`, '#ffd166'],
-      ['运行任务', `${stats.jobsRunning}`, '#7fd0ff'],
+      ['运行任务', `${stats.jobsRunning}`, '#8fd400'],
     ];
     cards.forEach(([label, value, color], i) => {
       const x = 28 + i * 340;
-      ctx.fillStyle = '#0a1420';
+      ctx.fillStyle = '#0a1408';
       ctx.fillRect(x, 84, 320, 110);
-      ctx.strokeStyle = 'rgba(90,170,230,0.25)';
+      ctx.strokeStyle = 'rgba(118, 185, 0, 0.3)';
       ctx.strokeRect(x + 0.5, 84.5, 319, 109);
       ctx.font = '22px "Segoe UI", sans-serif';
-      ctx.fillStyle = '#5f85a5';
+      ctx.fillStyle = '#5f8a55';
       ctx.textAlign = 'left';
       ctx.fillText(label, x + 18, 112);
       ctx.font = '600 44px Consolas, monospace';
@@ -117,10 +117,10 @@ export class ScreenWall {
     const gy = 220;
     const gw = 1060;
     const gh = 380;
-    ctx.fillStyle = '#0a1420';
+    ctx.fillStyle = '#0a1408';
     ctx.fillRect(gx, gy, gw, gh);
     ctx.font = '22px "Segoe UI", sans-serif';
-    ctx.fillStyle = '#5f85a5';
+    ctx.fillStyle = '#5f8a55';
     ctx.fillText('机柜利用率热力图', gx + 14, gy + 26);
     const cols = stats.heat.length;
     const rows = 10;
@@ -132,9 +132,9 @@ export class ScreenWall {
         const v = Math.min(1, Math.max(0, heat + Math.sin(t * 1.3 + c * 2.1 + r * 1.7) * 0.08));
         const x = gx + 20 + c * cw;
         const y = gy + 45 + r * ch;
-        if (v < 0.02) ctx.fillStyle = '#101c2a';
-        else if (v < 0.5) ctx.fillStyle = `rgba(64,180,255,${0.25 + v})`;
-        else if (v < 0.85) ctx.fillStyle = `rgba(82,230,154,${0.3 + v * 0.6})`;
+        if (v < 0.02) ctx.fillStyle = '#101c0e';
+        else if (v < 0.5) ctx.fillStyle = `rgba(90, 170, 60, ${0.25 + v})`;
+        else if (v < 0.85) ctx.fillStyle = `rgba(118, 185, 0, ${0.3 + v * 0.6})`;
         else ctx.fillStyle = `rgba(255,90,60,${0.5 + v * 0.4})`;
         ctx.fillRect(x, y, cw - 2, ch - 2);
       }
@@ -145,15 +145,15 @@ export class ScreenWall {
     const ay = 220;
     const aw = W - ax - 28;
     const ah = 380;
-    ctx.fillStyle = '#0a1420';
+    ctx.fillStyle = '#0a1408';
     ctx.fillRect(ax, ay, aw, ah);
-    ctx.fillStyle = '#5f85a5';
+    ctx.fillStyle = '#5f8a55';
     ctx.font = '22px "Segoe UI", sans-serif';
     ctx.fillText('实时事件', ax + 14, ay + 26);
     ctx.font = '20px Consolas, monospace';
     stats.alerts.slice(0, 12).forEach((msg, i) => {
       const isErr = msg.includes('FAIL') || msg.includes('过热');
-      ctx.fillStyle = isErr ? '#ff6a55' : '#6fa8c8';
+      ctx.fillStyle = isErr ? '#ff6a55' : '#7fae62';
       ctx.fillText(msg, ax + 14, ay + 62 + i * 26);
     });
   }
